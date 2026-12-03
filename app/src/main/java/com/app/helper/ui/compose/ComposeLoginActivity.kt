@@ -51,6 +51,7 @@ class ComposeLoginActivity : ComponentActivity() {
         startModePolling()
 
         setContent {
+        WebUiTheme {
             // 直接渐入：内容自身淡入，不做独立闪屏页（避免白屏→动画→页面三段跳）
             SplashGate {
                 LoginScreen(
@@ -66,6 +67,7 @@ class ComposeLoginActivity : ComponentActivity() {
                 )
             }
         }
+    }
     }
 
     private fun startModePolling() {

@@ -76,6 +76,7 @@ class ComposeMainActivity : ComponentActivity() {
         }
 
         setContent {
+        WebUiTheme {
             HelperApp(
                 state = state,
                 onLogout = { doLogout() },
@@ -104,6 +105,7 @@ class ComposeMainActivity : ComponentActivity() {
                 onVpnPicked = { pkg -> applyVpnPick(pkg) },
             )
         }
+    }
     }
 
     override fun onResume() {
