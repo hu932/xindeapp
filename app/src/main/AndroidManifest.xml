@@ -116,6 +116,14 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".receiver.FpRequestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.ajie.fp.request" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name=".service.EnvironmentProvider"
             android:authorities="com.yh.csyxgl.vivo.provider"
