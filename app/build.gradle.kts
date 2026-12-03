@@ -13,14 +13,36 @@ android {
         targetSdk = 34
         // 1.1.6 / 8：修复指纹领取（补 accountId + 重试）、降低网络日志开销、启动与文件读取移出主线程、
         // 指纹文件原子写；启动改为内容渐入（去掉独立闪屏页与冷启动白屏）
-        versionCode = 8
-        versionName = "1.1.6"
+        versionCode = 9
+        versionName = "1.1.7"
+    }
+
+    signingConfigs {
+        create("releaseLocal") {
+            // 复用 debug keystore，保证 CI 也能直接出可安装的 release 包
+            storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("releaseLocal")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/*.kotlin_module", "META-INF/*.version",
+                "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*",
+                "kotlin/**", "DebugProbesKt.bin", "**/*.proto"
+            )
         }
     }
 
@@ -73,10 +95,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
-
-    // 启动视频：ExoPlayer 比系统 VideoView 渲染更稳（避免有声音没画面）
-    implementation("androidx.media3:media3-exoplayer:1.2.1")
-    implementation("androidx.media3:media3-ui:1.2.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

@@ -635,7 +635,13 @@ class TaskService : android.app.Service() {
         serviceScope.launch {
             try {
                 // 优惠券预检已移除，直接领任务
-                val taskResponse = ApiService.takeTask()
+                // 领任务加硬超时，避免网络卡住导致整个循环挂死
+                val taskResponse = withTimeoutOrNull(20_000L) { ApiService.takeTask() }
+                if (taskResponse == null) {
+                    updateFloatStatus("领取任务超时，3 秒后重试")
+                    if (isAutoRunning) startNextTaskCycle(forceDelaySec = 3)
+                    return@launch
+                }
                 if (!taskResponse.isSuccess || taskResponse.task == null) {
                     val rawMsg = taskResponse.message
                     val msg = if (rawMsg.contains("fetchcool", ignoreCase = true)

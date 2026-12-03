@@ -33,8 +33,8 @@ jobs:
       - name: Generate Gradle Wrapper
         run: gradle wrapper --gradle-version 8.2
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace --warning-mode all 2>&1 | tee build.log
+      - name: Build Release APK
+        run: ./gradlew assembleRelease --stacktrace --warning-mode all 2>&1 | tee build.log
         continue-on-error: true
 
       # 分三段打印，确保不管哪类错误都能看到
@@ -68,6 +68,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: TaskHelper-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: TaskHelper-release
+          path: app/build/outputs/apk/release/*.apk
           retention-days: 30
