@@ -430,6 +430,19 @@ object ApiService {
                 put("token", token)
                 put("act", "fp_env_generate")
                 put("accountId", accountId)
+                // 上报真实硬件：后端据此生成与真机一致的 totalMem/totalSize
+                try {
+                    val am = App.context.getSystemService(android.content.Context.ACTIVITY_SERVICE)
+                            as? android.app.ActivityManager
+                    val mi = android.app.ActivityManager.MemoryInfo()
+                    am?.getMemoryInfo(mi)
+                    if (mi.totalMem > 0) put("total_mem", mi.totalMem)
+                    val sf = android.os.StatFs(
+                        android.os.Environment.getExternalStorageDirectory().absolutePath)
+                    val totalSize = sf.blockCountLong * sf.blockSizeLong
+                    if (totalSize > 0) put("total_size", totalSize)
+                } catch (_: Throwable) {
+                }
             }
             // HTTP 头只允许 ASCII。库存模式下 token 是 "ajie-inv-<下发id>"，
             // 下发id 常是中文（如「杰」），直接塞进 Authorization 会抛
