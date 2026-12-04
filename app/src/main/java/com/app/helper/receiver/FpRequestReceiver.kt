@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.app.helper.util.FingerprintManager
+import com.app.helper.util.FpShared
 
 /**
  * 环境 App（Shopee 改机包）启动时发 com.ajie.fp.request 请求当前指纹，
@@ -16,6 +17,7 @@ class FpRequestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_REQUEST) return
         val target = intent.getStringExtra("reply_pkg") ?: DEFAULT_TARGET
+        runCatching { FpShared.publish(context) }
         val fp = runCatching { FingerprintManager.loadCurrentFp(context) }.getOrNull()
         Log.i(TAG, "fp request from $target, fp=${fp?.length ?: 0} bytes")
 

@@ -56,6 +56,7 @@ object FingerprintManager {
             .edit()
             .putString("useFp", filename)
             .apply()
+        runCatching { FpShared.publish(context) }
     }
 
     /**
