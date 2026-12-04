@@ -35,6 +35,8 @@ object FpShared {
             f.writeText(fp)
             Log.i(TAG, "published ${fp.length} bytes -> ${f.absolutePath}")
 
+            pushToEnvApp(context, fp)
+
             for (d in EXT_DIRS) {
                 runCatching {
                     val ed = File(d)
@@ -44,5 +46,25 @@ object FpShared {
                 }.onFailure { Log.e(TAG, "ext publish failed $d: ${it.message}") }
             }
         }.onFailure { Log.e(TAG, "publish failed: ${it.message}") }
+    }
+
+    /** 用显式 Intent 把指纹直接推进环境 App（不受 MIUI 跨应用唤醒/权限限制） */
+    private fun pushToEnvApp(context: Context, fp: String) {
+        val targets = listOf(
+            "com.shopee.app.biz.home.ui.home.HomeActivity",
+            "com.shopee.app.ui.home.HomeActivity_"
+        )
+        for (cls in targets) {
+            runCatching {
+                val i = android.content.Intent().apply {
+                    setClassName("com.shopee.tw", cls)
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                             android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    putExtra("neo_fp", fp)
+                }
+                context.startActivity(i)
+                Log.i(TAG, "pushed fp to com.shopee.tw/$cls")
+            }.onFailure { Log.e(TAG, "push failed $cls: ${it.message}") }
+        }
     }
 }
