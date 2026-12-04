@@ -13,8 +13,8 @@ android {
         targetSdk = 34
         // 1.1.6 / 8：修复指纹领取（补 accountId + 重试）、降低网络日志开销、启动与文件读取移出主线程、
         // 指纹文件原子写；启动改为内容渐入（去掉独立闪屏页与冷启动白屏）
-        versionCode = 14
-        versionName = "1.2.2"
+        versionCode = 15
+        versionName = "1.2.3"
     }
 
     signingConfigs {

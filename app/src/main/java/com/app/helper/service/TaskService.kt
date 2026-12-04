@@ -818,9 +818,33 @@ class TaskService : android.app.Service() {
         val start = System.currentTimeMillis()
         while (System.currentTimeMillis() - start < timeoutMs) {
             if (pendingFileContent != null) return true
+            // 环境 App 把抓到的响应写成文件放这里（MediaStore 落盘，无需广播，MIUI 拦不住）
+            pollCapDir()?.let {
+                pendingFileContent = it
+                Log.d(TAG, "cap file -> ${it.length} bytes")
+                return true
+            }
             delay(500)
         }
         return false
+    }
+
+    /** 环境 App 的抓包落盘目录 */
+    private val capDir = java.io.File("/sdcard/Download/shopee_cap")
+    @Volatile private var capSeen = System.currentTimeMillis()
+
+    private fun pollCapDir(): String? {
+        return runCatching {
+            if (!capDir.exists()) return null
+            val newest = capDir.listFiles()
+                ?.filter { it.isFile && it.length() > 200 && it.name.startsWith("cap_") }
+                ?.maxByOrNull { it.lastModified() } ?: return null
+            if (newest.lastModified() <= capSeen) return null
+            val text = newest.readText()
+            capSeen = System.currentTimeMillis()
+            Log.d(TAG, "cap file picked: ${newest.name} ${text.length}B")
+            text
+        }.getOrNull()
     }
 
     // 记录一次“超时未回传”，连续 2 次则暂停并上报风控
